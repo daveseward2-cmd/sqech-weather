@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>SQECH Weather</title>
+<style>
+:root{color-scheme:dark;--bg:#101923;--panel:#1b2936;--muted:#9fb0bf;--text:#f4f7fa;--accent:#69c4f2;--line:#304252}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#172737,#0d141d 65%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 20px}h1{font-size:23px;margin:0;font-weight:700}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.status{font-size:12px;color:var(--muted);text-align:right}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#56d69b;margin-right:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:linear-gradient(145deg,#223445,#192633);border:1px solid #2c4051;border-radius:17px;padding:17px 15px;min-height:118px;box-shadow:0 8px 22px #0002}
+.label{color:#b3c2ce;font-size:12px;text-transform:uppercase;letter-spacing:.075em;font-weight:650}
+.value{font-size:clamp(28px,8vw,38px);font-weight:720;letter-spacing:-1px;margin-top:13px;white-space:nowrap}
+.unit{font-size:15px;color:#c2d0db;font-weight:500;letter-spacing:0}
+.note{font-size:12px;color:var(--muted);margin-top:7px}
+footer{color:var(--muted);font-size:12px;line-height:1.5;margin:17px 3px}
+button,.action{border:1px solid #456075;background:#263b4d;color:var(--text);border-radius:11px;padding:10px 13px;font:inherit;font-size:13px}
+.settings{margin-top:18px;background:#172430;border:1px solid var(--line);border-radius:14px;padding:14px}
+.settings summary{font-size:13px;font-weight:650;cursor:pointer}
+input{width:100%;margin-top:12px;padding:12px;border-radius:10px;border:1px solid #405568;background:#0e1821;color:white;font:14px -apple-system,sans-serif}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.error{color:#ffb5a8;font-size:13px;margin-top:9px;line-height:1.4}
+@media(min-width:560px){.tile{min-height:140px;padding:20px}.value{font-size:42px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>SQECH Weather</h1><div class="sub">Your home weather station</div></div>
+ <div class="status" id="status">Waiting for data</div>
+</header>
+<section class="grid" aria-label="Current weather readings">
+ <article class="tile"><div class="label">Outdoor temperature</div><div class="value" id="temperature">—</div></article>
+ <article class="tile"><div class="label">Humidity</div><div class="value" id="humidity">—</div></article>
+ <article class="tile"><div class="label">Wind speed</div><div class="value" id="wind">—</div><div class="note" id="windKmh"></div></article>
+ <article class="tile"><div class="label">Wind gust</div><div class="value" id="gust">—</div><div class="note" id="gustKmh"></div></article>
+ <article class="tile"><div class="label">Wind direction</div><div class="value" id="direction">—</div><div class="note" id="degrees"></div></article>
+ <article class="tile"><div class="label">Rain today</div><div class="value" id="rain">—</div><div class="note">Calculated from the change since local midnight</div></article>
+</section>
+<footer id="updated">Readings are fetched from your private ThingSpeak channel.</footer>
+<details class="settings" id="settings">
+ <summary>Channel connection / settings</summary>
+ <div class="sub">Channel 3629943 · Read-only connection. Enter your ThingSpeak Read API Key (not the Write API Key).</div>
+ <input id="readKey" type="password" autocomplete="off" placeholder="ThingSpeak Read API Key">
+ <div class="actions"><button id="save">Save key &amp; connect</button><button id="forget">Forget key</button><button id="refresh">Refresh now</button></div>
+ <div class="error" id="error"></div>
+</details>
+</main>
+<script>
+const channelId = "3629943";
+const keyInput = document.getElementById("readKey");
+const errorBox = document.getElementById("error");
+const statusBox = document.getElementById("status");
+let readKey = localStorage.getItem("sqech_read_key") || "";
+keyInput.value = readKey;
+
+function val(id, value){ document.getElementById(id).textContent = value; }
+function compass(deg){
+  const dirs=["N","NE","E","SE","S","SW","W","NW"];
+  return dirs[Math.round((((deg%360)+360)%360)/45)%8];
+}
+function fmt(n, places=1){ return Number(n).toFixed(places); }
+function localMidnight(d){const x=new Date(d);x.setHours(0,0,0,0);return x;}
+async function load(){
+  if(!readKey){statusBox.textContent="Key needed";errorBox.textContent="Enter your channel's Read API Key below to connect.";return;}
+  statusBox.textContent="Updating…"; errorBox.textContent="";
+  try{
+    const url=`https://api.thingspeak.com/channels/${channelId}/feeds.json?api_key=${encodeURIComponent(readKey)}&results=8000`;
+    const response=await fetch(url,{cache:"no-store"});
+    if(!response.ok) throw new Error(`ThingSpeak returned HTTP ${response.status}.`);
+    const data=await response.json();
+    if(!data.feeds || !data.feeds.length) throw new Error("No readings returned. Check the Read API Key and channel.");
+    const feeds=data.feeds.filter(f=>f.field1!==null).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+    const latest=feeds[feeds.length-1];
+    const number=(v)=>v===null||v===undefined||v===""?NaN:Number(v);
+    const t=number(latest.field1),h=number(latest.field2),w=number(latest.field3),g=number(latest.field4),d=number(latest.field5),rawRain=number(latest.field6);
+    val("temperature",Number.isFinite(t)?`${fmt(t)}°C`:"—");
+    val("humidity",Number.isFinite(h)?`${fmt(h,0)}%`:"—");
+    val("wind",Number.isFinite(w)?`${fmt(w)} m/s`:"—");
+    val("windKmh",Number.isFinite(w)?`${fmt(w*3.6)} km/h`:"");
+    val("gust",Number.isFinite(g)?`${fmt(g)} m/s`:"—");
+    val("gustKmh",Number.isFinite(g)?`${fmt(g*3.6)} km/h`:"");
+    val("direction",Number.isFinite(d)?compass(d):"—");
+    val("degrees",Number.isFinite(d)?`${Math.round(d)}° bearing`:"");
+    const todayStart=localMidnight(new Date());
+    const today=feeds.filter(f=>new Date(f.created_at)>=todayStart && f.field6!==null);
+    let rainToday=NaN;
+    if(today.length){
+      // rain_mm is a running counter since sensor reset, not a daily total.
+      // Sum increases since local midnight; if the counter resets during the day,
+      // treat the new counter value as the amount accumulated since that reset.
+      let total=0, previous=number(today[0].field6), valid=Number.isFinite(previous);
+      for(let i=1;i<today.length;i++){
+        const current=number(today[i].field6);
+        if(!Number.isFinite(current)) continue;
+        if(Number.isFinite(previous)) total += current>=previous ? current-previous : current;
+        previous=current;
+      }
+      if(valid) rainToday=total;
+    }
+    val("rain",Number.isFinite(rainToday)?`${fmt(Math.max(0,rainToday))} mm`:"—");
+    const time=new Date(latest.created_at);
+    const age=(Date.now()-time.getTime())/1000;
+    statusBox.innerHTML=`<span class="dot" style="background:${age<180?"#56d69b":"#f0b45e"}"></span>${age<180?"Connected":"Data may be stale"}`;
+    val("updated",`Last station update: ${time.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})} · Dashboard checks for new data every minute.`);
+  }catch(e){
+    statusBox.textContent="Not connected";
+    errorBox.textContent=e.message+" Check that you entered the Read API Key, not the Write API Key.";
+  }
+}
+document.getElementById("save").addEventListener("click",()=>{readKey=keyInput.value.trim();if(readKey)localStorage.setItem("sqech_read_key",readKey);load();});
+document.getElementById("forget").addEventListener("click",()=>{localStorage.removeItem("sqech_read_key");readKey="";keyInput.value="";errorBox.textContent="Saved key cleared from this browser.";statusBox.textContent="Key needed";});
+document.getElementById("refresh").addEventListener("click",load);
+if(readKey) load();
+setInterval(()=>{if(readKey)load();},60000);
+</script>
+</body>
+</html>
