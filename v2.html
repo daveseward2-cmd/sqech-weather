@@ -66,14 +66,40 @@ function mph(ms){return ms*2.2369362921}
 function localMidnight(d){const x=new Date(d);x.setHours(0,0,0,0);return x}
 // Remove a one-sample glitch only when the readings on both sides agree.
 function withoutIsolatedGlitches(records,field,kind){
- return records.filter((f,i)=>{
-  if(i===0||i===records.length-1)return true;
-  const prev=number(records[i-1][field]),cur=number(f[field]),next=number(records[i+1][field]);
-  if(!Number.isFinite(prev)||!Number.isFinite(cur)||!Number.isFinite(next))return true;
-  if(kind==="rain-zero")return !(cur===0&&prev>0&&next>0&&Math.abs(prev-next)<=0.15);
-  if(kind==="temperature")return !(Math.abs(prev-next)<=1.5&&Math.abs(cur-prev)>=5&&Math.abs(cur-next)>=5);
-  return true;
- });
+ if(kind==="rain-zero"){
+  const result=[];
+  for(let i=0;i<records.length;){
+   const cur=number(records[i][field]);
+   if(cur!==0){result.push(records[i]);i++;continue;}
+   let end=i;
+   while(end+1<records.length&&number(records[end+1][field])===0)end++;
+   const prev=i>0?number(records[i-1][field]):NaN;
+   const next=end+1<records.length?number(records[end+1][field]):NaN;
+   if(!(prev>0&&next>0&&Math.abs(prev-next)<=0.15)){
+    result.push(...records.slice(i,end+1));
+   }
+   i=end+1;
+  }
+  return result;
+ }
+ if(kind==="temperature"){
+  return records.filter((f,i)=>{
+   const cur=number(f[field]);
+   if(!Number.isFinite(cur))return false;
+   const neighbours=[];
+   for(let j=Math.max(0,i-3);j<=Math.min(records.length-1,i+3);j++){
+    if(j===i)continue;
+    const n=number(records[j][field]);
+    if(Number.isFinite(n))neighbours.push(n);
+   }
+   if(neighbours.length<4)return true;
+   neighbours.sort((a,b)=>a-b);
+   const mid=Math.floor(neighbours.length/2);
+   const median=neighbours.length%2?neighbours[mid]:(neighbours[mid-1]+neighbours[mid])/2;
+   return Math.abs(cur-median)<=8;
+  });
+ }
+ return records;
 }
 function dateLabel(d){return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 function weatherDescription(code){if(code===0)return ["Clear sky","☀️"];if(code===1)return ["Mainly clear","🌤️"];if(code===2)return ["Partly cloudy","⛅"];if(code===3)return ["Overcast","☁️"];if([45,48].includes(code))return ["Foggy","🌫️"];if([51,53,55,56,57].includes(code))return ["Drizzle","🌦️"];if([61,63,65,66,67].includes(code))return ["Rain","🌧️"];if([71,73,75,77].includes(code))return ["Snow","🌨️"];if([80,81,82].includes(code))return ["Rain showers","🌦️"];if([85,86].includes(code))return ["Snow showers","🌨️"];if([95,96,99].includes(code))return ["Thunderstorms","⛈️"];return ["Forecast available","🌤️"]}
