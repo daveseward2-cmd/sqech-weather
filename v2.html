@@ -13,17 +13,17 @@ main{max-width:680px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 1
 header{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px;gap:8px}h1{font-size:22px;margin:0;font-weight:700}.sub{color:var(--muted);font-size:10px;margin-top:4px;letter-spacing:.015em}
 .status{font-size:11px;color:var(--muted);text-align:right;white-space:nowrap}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#56d69b;margin-right:5px;box-shadow:0 0 7px #56d69966}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tile{background:linear-gradient(145deg,#223445,#192633);border:1px solid #2c4051;border-radius:14px;padding:10px 11px;min-height:86px;box-shadow:0 6px 16px #0002;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.tile{background:linear-gradient(145deg,#223445,#192633);border:1px solid #2c4051;border-radius:14px;padding:12px 12px;min-height:92px;box-shadow:0 6px 16px #0002;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:5px}
 .label{color:#b3c2ce;font-size:9px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;line-height:1.25}
-.value{font-size:clamp(22px,6vw,29px);font-weight:720;letter-spacing:-.8px;margin-top:6px;white-space:nowrap;line-height:1.05}.unit{font-size:12px;color:#c2d0db;font-weight:500;letter-spacing:0}
-.note{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.25;white-space:normal}.forecast-line{display:flex;align-items:center;gap:8px}.wx-icon{font-size:26px;line-height:1}.forecast-copy{min-width:0}.forecast-copy .value{font-size:16px;white-space:normal;margin-top:0;letter-spacing:-.3px}.direction-line{display:flex;align-items:center;gap:8px}.arrow{font-size:34px;line-height:1;color:#69c4f2;display:inline-block;transform-origin:50% 50%}
+.value{font-size:clamp(22px,6vw,29px);font-weight:720;letter-spacing:-.8px;margin-top:2px;white-space:nowrap;line-height:1.05}.unit{font-size:12px;color:#c2d0db;font-weight:500;letter-spacing:0}
+.note{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.25;white-space:normal}.forecast-line{display:flex;align-items:center;gap:8px}.wx-icon{font-size:26px;line-height:1}.forecast-copy{min-width:0}.forecast-copy .value{font-size:16px;white-space:normal;margin-top:0;letter-spacing:-.3px}.direction-line{display:flex;align-items:center;gap:8px}.arrow{font-size:34px;line-height:1;color:#69c4f2;display:inline-block;transform-origin:50% 50%}
 .moon-line{display:flex;align-items:center;gap:7px}.moon-icon{font-size:27px;line-height:1}.sun-icon{font-size:19px;margin-right:3px}
 footer{color:var(--muted);font-size:10px;line-height:1.4;margin:10px 3px}
 button,.action{border:1px solid #456075;background:#263b4d;color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;font-size:12px}
 .settings{margin-top:12px;background:#172430;border:1px solid var(--line);border-radius:13px;padding:11px}.settings summary{font-size:12px;font-weight:650;cursor:pointer}
 input{width:100%;margin-top:10px;padding:11px;border-radius:9px;border:1px solid #405568;background:#0e1821;color:white;font:13px -apple-system,sans-serif}
 .actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}.error{color:#ffb5a8;font-size:12px;margin-top:8px;line-height:1.4}
-@media(max-height:740px){main{padding-top:calc(7px + env(safe-area-inset-top))}.tile{min-height:78px;padding:8px 9px}.grid{gap:6px}header{margin-bottom:8px}.value{margin-top:4px}.note{margin-top:3px}}
+@media(max-height:740px){main{padding-top:calc(7px + env(safe-area-inset-top))}.tile{min-height:84px;padding:9px 10px}.grid{gap:6px}header{margin-bottom:8px}.value{margin-top:2px}.note{margin-top:2px}}
 @media(min-width:560px){.tile{min-height:112px;padding:15px}.value{font-size:34px}.label{font-size:11px}.note{font-size:12px}}
 </style>
 </head>
@@ -40,9 +40,9 @@ input{width:100%;margin-top:10px;padding:11px;border-radius:9px;border:1px solid
  <article class="tile"><div class="label">Chance of rain · 24h</div><div class="value" id="rainChance">—</div><div class="note" id="rainChanceNote">Forecast probability</div></article>
  <article class="tile"><div class="label">Wind speed</div><div class="value" id="wind">—</div><div class="note" id="windMax">Max — today</div></article>
  <article class="tile"><div class="label">Wind gust</div><div class="value" id="gust">—</div><div class="note" id="gustMax">Max — today</div></article>
- <article class="tile"><div class="label">Wind direction</div><div class="direction-line"><span class="arrow" id="directionArrow">↑</span><div><div class="value" id="direction">—</div><div class="note" id="degrees">—</div></div></div><div class="note">Direction wind comes from</div></article>
+ <article class="tile"><div class="label">Wind direction</div><div class="direction-line"><span class="arrow" id="directionArrow">↑</span><div><div class="value" id="direction">—</div><div class="note" id="degrees">—</div></div></div><div class="note">Direction wind is blowing towards</div></article>
  <article class="tile"><div class="label">Humidity</div><div class="value" id="humidity">—</div></article>
- <article class="tile"><div class="label">Sunrise / sunset</div><div class="value" id="sunTimes" style="font-size:clamp(18px,5vw,24px)">—</div><div class="note" id="sunNote"><span class="sun-icon">🌅</span>Today · local time</div></article>
+ <article class="tile"><div class="label">Sunrise / sunset</div><div class="value" id="sunTimes" style="font-size:clamp(18px,5vw,24px)">—</div></article>
  <article class="tile"><div class="label">Moon phase</div><div class="moon-line"><span class="moon-icon" id="moonIcon">🌙</span><div><div class="value" id="moonPhase" style="font-size:clamp(16px,4.5vw,21px)">—</div><div class="note" id="fullMoon">Next full moon: —</div></div></div></article>
 </section>
 <footer id="updated">Station readings from your private ThingSpeak channel. Local forecast from Open-Meteo.</footer>
@@ -64,6 +64,17 @@ function fmt(n,p=1){return Number(n).toFixed(p)}
 function compass(deg){const dirs=["N","NE","E","SE","S","SW","W","NW"];return dirs[Math.round((((deg%360)+360)%360)/45)%8]}
 function mph(ms){return ms*2.2369362921}
 function localMidnight(d){const x=new Date(d);x.setHours(0,0,0,0);return x}
+// Remove a one-sample glitch only when the readings on both sides agree.
+function withoutIsolatedGlitches(records,field,kind){
+ return records.filter((f,i)=>{
+  if(i===0||i===records.length-1)return true;
+  const prev=number(records[i-1][field]),cur=number(f[field]),next=number(records[i+1][field]);
+  if(!Number.isFinite(prev)||!Number.isFinite(cur)||!Number.isFinite(next))return true;
+  if(kind==="rain-zero")return !(cur===0&&prev>0&&next>0&&Math.abs(prev-next)<=0.15);
+  if(kind==="temperature")return !(Math.abs(prev-next)<=1.5&&Math.abs(cur-prev)>=5&&Math.abs(cur-next)>=5);
+  return true;
+ });
+}
 function dateLabel(d){return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 function weatherDescription(code){if(code===0)return ["Clear sky","☀️"];if(code===1)return ["Mainly clear","🌤️"];if(code===2)return ["Partly cloudy","⛅"];if(code===3)return ["Overcast","☁️"];if([45,48].includes(code))return ["Foggy","🌫️"];if([51,53,55,56,57].includes(code))return ["Drizzle","🌦️"];if([61,63,65,66,67].includes(code))return ["Rain","🌧️"];if([71,73,75,77].includes(code))return ["Snow","🌨️"];if([80,81,82].includes(code))return ["Rain showers","🌦️"];if([85,86].includes(code))return ["Snow showers","🌨️"];if([95,96,99].includes(code))return ["Thunderstorms","⛈️"];return ["Forecast available","🌤️"]}
 async function loadStation(){
@@ -76,17 +87,20 @@ async function loadStation(){
   const latest=feeds[feeds.length-1], now=new Date(), midnight=localMidnight(now), today=feeds.filter(f=>new Date(f.created_at)>=midnight);
   const t=number(latest.field1),h=number(latest.field2),w=number(latest.field3),g=number(latest.field4),d=number(latest.field5);
   val("temperature",Number.isFinite(t)?`${fmt(t)}°C`:"—");val("humidity",Number.isFinite(h)?`${fmt(h,0)}%`:"—");
-  const temps=today.map(f=>number(f.field1)).filter(Number.isFinite);
+  const cleanTemps=withoutIsolatedGlitches(feeds.filter(f=>f.field1!==null&&f.field1!==undefined&&f.field1!==""),"field1","temperature");
+  const temps=cleanTemps.filter(f=>new Date(f.created_at)>=midnight).map(f=>number(f.field1)).filter(Number.isFinite);
   val("tempRange",temps.length?`Min ${fmt(Math.min(...temps))}° · Max ${fmt(Math.max(...temps))}°`:"Min — · Max —");
   const winds=today.map(f=>number(f.field3)).filter(Number.isFinite),gusts=today.map(f=>number(f.field4)).filter(Number.isFinite);
   val("wind",Number.isFinite(w)?`${fmt(mph(w))} mph`:"—");val("windMax",winds.length?`Max ${fmt(mph(Math.max(...winds)))} mph today`:"Max — today");
   val("gust",Number.isFinite(g)?`${fmt(mph(g))} mph`:"—");val("gustMax",gusts.length?`Max ${fmt(mph(Math.max(...gusts)))} mph today`:"Max — today");
-  val("direction",Number.isFinite(d)?compass(d):"—");val("degrees",Number.isFinite(d)?`${Math.round(d)}° bearing`:"—");
-  if(Number.isFinite(d))document.getElementById("directionArrow").style.transform=`rotate(${d}deg)`;
-  // rain_mm is a counter since device reset. Compare the last pre-midnight sample with today's samples.
+  const flowDirection=Number.isFinite(d)?(d+180)%360:NaN;
+  val("direction",Number.isFinite(flowDirection)?compass(flowDirection):"—");val("degrees",Number.isFinite(flowDirection)?`${Math.round(flowDirection)}° bearing`:"—");
+  if(Number.isFinite(flowDirection))document.getElementById("directionArrow").style.transform=`rotate(${flowDirection}deg)`;
+  // Calculate today's rainfall from successive counter changes; a sustained decrease is treated as a counter reset.
   const rainFeeds=feeds.filter(f=>f.field6!==null&&f.field6!==undefined&&f.field6!=="");
-  const before=rainFeeds.filter(f=>new Date(f.created_at)<midnight).slice(-1)[0];
-  const since=rainFeeds.filter(f=>new Date(f.created_at)>=midnight);
+  const cleanRain=withoutIsolatedGlitches(rainFeeds,"field6","rain-zero");
+  const before=cleanRain.filter(f=>new Date(f.created_at)<midnight).slice(-1)[0];
+  const since=cleanRain.filter(f=>new Date(f.created_at)>=midnight);
   let rainTotal=NaN;
   if(before&&since.length){let prev=number(before.field6),total=0,valid=Number.isFinite(prev);for(const f of since){const cur=number(f.field6);if(!Number.isFinite(cur))continue;if(cur>=prev)total+=cur-prev;else total+=cur;prev=cur;}if(valid)rainTotal=total;}
   val("rain",Number.isFinite(rainTotal)?`${fmt(Math.max(0,rainTotal))} mm`:"—");
