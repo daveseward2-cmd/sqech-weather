@@ -75,7 +75,7 @@ function withoutIsolatedGlitches(records,field,kind){
    while(end+1<records.length&&number(records[end+1][field])===0)end++;
    const prev=i>0?number(records[i-1][field]):NaN;
    const next=end+1<records.length?number(records[end+1][field]):NaN;
-   if(!(prev>0&&next>0&&Math.abs(prev-next)<=0.15)){
+   if(!(prev>0&&next>=prev-0.15)){
     result.push(...records.slice(i,end+1));
    }
    i=end+1;
