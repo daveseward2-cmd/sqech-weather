@@ -126,7 +126,7 @@ async function loadStation(){
   val("gust",Number.isFinite(g)?`${fmt(mph(g))} mph`:"—");val("gustMax",gusts.length?`Max ${fmt(mph(Math.max(...gusts)))} mph today`:"Max — today");
   const flowDirection=Number.isFinite(d)?(d+180)%360:NaN;
 val("direction",Number.isFinite(d)?compass(d):"—");
-val("degrees",Number.isFinite(d)?`${Math.round(d)}° from`:"—");
+val("degrees",Number.isFinite(d)?`${Math.round(d)}° `:"—");
 if(Number.isFinite(flowDirection))document.getElementById("directionArrow").style.transform=`rotate(${flowDirection}deg)`;
   // Calculate today's rainfall from successive counter changes; a sustained decrease is treated as a counter reset.
   const rainFeeds=feeds.filter(f=>f.field6!==null&&f.field6!==undefined&&f.field6!=="");
