@@ -41,7 +41,12 @@ input{width:100%;margin-top:10px;padding:11px;border-radius:9px;border:1px solid
  <article class="tile"><div class="label">Wind speed</div><div class="value" id="wind">—</div><div class="note" id="windMax">Max — today</div></article>
  <article class="tile"><div class="label">Wind gust</div><div class="value" id="gust">—</div><div class="note" id="gustMax">Max — today</div></article>
  <article class="tile"><div class="label">Wind direction</div><div class="direction-line"><span class="arrow" id="directionArrow">↑</span><div><div class="value" id="direction">—</div><div class="note" id="degrees">—</div></div></div><div class="note">Direction wind is blowing towards</div></article>
- <article class="tile"><div class="label">Humidity</div><div class="value" id="humidity">—</div></article>
+ <article class="tile" style="justify-content:flex-start">
+ <div class="label">Humidity</div>
+ <div class="value" id="humidity">—</div>
+ <div class="label" style="margin-top:7px">Pressure</div>
+ <div class="value" id="pressure" style="font-size:20px">—</div>
+</article>
  <article class="tile"><div class="label">Sunrise / sunset</div><div class="value" id="sunTimes" style="font-size:clamp(18px,5vw,24px)">—</div></article>
  <article class="tile"><div class="label">Moon phase</div><div class="moon-line"><span class="moon-icon" id="moonIcon">🌙</span><div><div class="value" id="moonPhase" style="font-size:clamp(16px,4.5vw,21px)">—</div><div class="note" id="fullMoon">Next full moon: —</div></div></div></article>
 </section>
@@ -150,15 +155,16 @@ if(Number.isFinite(flowDirection))document.getElementById("directionArrow").styl
 }
 async function loadForecast(){
  try{
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m,precipitation_probability,weather_code&daily=sunrise,sunset&forecast_days=2&timezone=Europe%2FLondon`;
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m,precipitation_probability,weather_code,surface_pressure&daily=sunrise,sunset&forecast_days=2&timezone=Europe%2FLondon`;
   const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error("Forecast unavailable");const x=await r.json();
   const now=new Date(),times=x.hourly.time.map(s=>new Date(s));let idx=times.findIndex(d=>d>=now);if(idx<0)idx=0;
   const [desc,icon]=weatherDescription(x.hourly.weather_code[idx]);val("forecastText",desc);document.getElementById("forecastIcon").textContent=icon;
-  const ft=number(x.hourly.temperature_2m[idx]);val("forecastTemp",Number.isFinite(ft)?`${fmt(ft)}°C forecast`:"Local forecast");
+  const pressure=number(x.hourly.surface_pressure[idx]);
+  val("pressure",Number.isFinite(pressure)?`${fmt(pressure,0)} hPa`:"—");
   const probs=x.hourly.precipitation_probability.slice(idx,idx+24).map(number).filter(Number.isFinite);val("rainChance",probs.length?`${Math.max(...probs)}%`:"—");val("rainChanceNote",probs.length?"Highest hourly chance · next 24h":"Forecast probability unavailable");
   const todayIndex=x.daily.time.findIndex(s=>s===now.toLocaleDateString("en-CA",{timeZone:"Europe/London"}));const di=todayIndex>=0?todayIndex:0;
   const sr=new Date(x.daily.sunrise[di]),ss=new Date(x.daily.sunset[di]);val("sunTimes",`${sr.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} / ${ss.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`);
- }catch(e){val("forecastText","Unavailable");val("forecastTemp","Check internet connection");val("rainChance","—");val("sunTimes","—");}
+ }catch(e){val("forecastText","Unavailable");val("forecastTemp","Check internet connection");val("rainChance","—");val("sunTimes","—");val("pressure","—");}
 }
 // Approximate lunar phase from the mean synodic month; accurate enough for a phase label and next full-moon date.
 function lunarInfo(date){const syn=29.530588853,epoch=Date.UTC(2000,0,6,18,14)/86400000+2440587.5,jd=date.getTime()/86400000+2440587.5,age=((jd-epoch)%syn+syn)%syn,frac=age/syn;
