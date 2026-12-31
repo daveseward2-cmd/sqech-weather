@@ -128,7 +128,19 @@ async function loadStation(){
   const before=cleanRain.filter(f=>new Date(f.created_at)<midnight).slice(-1)[0];
   const since=cleanRain.filter(f=>new Date(f.created_at)>=midnight);
   let rainTotal=NaN;
-  if(before&&since.length){let prev=number(before.field6),total=0,valid=Number.isFinite(prev);for(const f of since){const cur=number(f.field6);if(!Number.isFinite(cur))continue;if(cur>=prev)total+=cur-prev;else total+=cur;prev=cur;}if(valid)rainTotal=total;}
+  if(before&&since.length){
+ let prev=number(before.field6),total=0;
+ const valid=Number.isFinite(prev);
+ for(const f of since){
+  const cur=number(f.field6);
+  if(!Number.isFinite(cur))continue;
+  if(cur===0&&prev>0)continue;
+  if(cur>=prev)total+=cur-prev;
+  else total+=cur;
+  prev=cur;
+ }
+ if(valid)rainTotal=total;
+}
   val("rain",Number.isFinite(rainTotal)?`${fmt(Math.max(0,rainTotal))} mm`:"—");
   const stamp=new Date(latest.created_at),age=(Date.now()-stamp.getTime())/1000;
   statusBox.innerHTML=`<span class="dot" style="background:${age<180?"#56d69b":"#f0b45e"}"></span>${age<180?"Connected":"Data may be stale"}`;
